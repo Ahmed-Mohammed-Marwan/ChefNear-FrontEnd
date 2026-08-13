@@ -78,6 +78,7 @@ export default function MenuManagement() {
   const handleOpenEditModal = (item: MenuItem) => {
     setEditingDishId(item.id);
     setDishForm({
+      chefId: localStorage.getItem("token") || "",
       title: item.title,
       description: item.description,
       price: item.price.toString(),

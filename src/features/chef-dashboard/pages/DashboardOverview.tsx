@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import {
   Users,
   Scale,
@@ -6,7 +6,6 @@ import {
   Coins,
   Eye,
   CheckCircle2,
-  Bell,
   TrendingUp,
   TrendingDown,
 } from "lucide-react";

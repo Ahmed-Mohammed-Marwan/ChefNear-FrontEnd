@@ -9,15 +9,18 @@ export default function RegistrationPage(){
 
     const navigate = useNavigate();
 
-    async function handleRegister(values, { setSubmitting, setStatus }){
+    async function handleRegister(values:any, { setSubmitting, setStatus }:any){
         const role = values.usertype === "chef" ? "chef" : "client";
         const apiData = {
-            email: values.email,
-            password: values.password,
-            confirmPassword: values.repassword,
-            displayName: values.name,
-            phoneNumber: values.phone,
-            role: role,
+          firstName: values.firstName,
+          lastName: values.lastName,
+          email: values.email,
+          password: values.password,
+          confirmPassword: values.repassword,
+          displayName: `${values.firstName} ${values.lastName}`,
+          phoneNumber: values.phone,
+          role: role,
+          description :""
         };
 
         try {
@@ -28,7 +31,7 @@ export default function RegistrationPage(){
             setTimeout(() => {
                 navigate('/login');
             }, 2000);
-        } catch (error) {
+        } catch (error:any) {
             console.error('Registration failed:', error.response ? error.response.data : error.message);
             setStatus({ error: 'Registration failed. ' + error.response.data.message });
             setSubmitting(false);
@@ -37,10 +40,11 @@ export default function RegistrationPage(){
 
     let userSchema =Yup.object().shape({
     usertype: Yup.string().oneOf(['chef', 'user'], 'يجب اختيار نوع المستخدم').required('نوع المستخدم مطلوب'),
-    name: Yup.string().min(3,"الاسم يجب أن يكون أكثر من 3 أحرف").max(10,"الاسم يجب أن يكون أقل من 10 أحرف").required('الاسم مطلوب'),
+    firstName: Yup.string().min(3,"الاسم يجب أن يكون أكثر من 3 أحرف").max(10,"الاسم يجب أن يكون أقل من 10 أحرف").required('الاسم مطلوب'),
+    lastName: Yup.string().min(3,"الاسم يجب أن يكون أكثر من 3 أحرف").max(10,"الاسم يجب أن يكون أقل من 10 أحرف").required('الاسم مطلوب'),
     email: Yup.string().email('البريد الإلكتروني غير صحيح').required('البريد الإلكتروني مطلوب'),
     password: Yup.string().min(6,"كلمه المرور يجب ان تكون اكثر من 6 احرف").required('كلمه المرور مطلوبه'),
-    repassword: Yup.string().oneOf([Yup.ref('password'), null], 'كلمتا المرور غير متطابقتين').required('تأكيد كلمة المرور مطلوب'),
+    repassword: Yup.string().oneOf([Yup.ref('password'), undefined], 'كلمتا المرور غير متطابقتين').required('تأكيد كلمة المرور مطلوب'),
     phone: Yup.string().matches(/^[0-9]{11}$/, 'رقم الهاتف غير صحيح').required('رقم الهاتف مطلوب')
     
     // ,
@@ -50,7 +54,8 @@ export default function RegistrationPage(){
     const formik = useFormik({
     initialValues: {
         usertype: '',
-        name: '',
+        firstName: '',
+        lastName: '',
         email: '',
         password: '',
         repassword: '',
@@ -78,7 +83,8 @@ export default function RegistrationPage(){
                 <option value="chef">شيف</option>
             </select>
             {formik.errors.usertype && formik.touched.usertype && <div className="text-red-500 text-xs">{formik.errors.usertype}</div>}
-            <TextBox formik={formik} name="name" placeholder="الاسم" />
+            <TextBox formik={formik} name="firstName" placeholder="الاسم" />
+            <TextBox formik={formik} name="lastName" placeholder="الاسم العائلي" />
             <TextBox formik={formik} name="email" placeholder="البريد الإلكتروني" type="email" />
             <TextBox formik={formik} name="password" placeholder="كلمة المرور" type="password" />  
             <TextBox formik={formik} name="repassword" placeholder="تأكيد كلمة المرور" type="password" />

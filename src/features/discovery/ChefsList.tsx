@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import {
   Star,
   MapPin,
@@ -6,7 +6,6 @@ import {
   Search,
   CheckCircle2,
   Check,
-  Clock,
   Heart,
 } from "lucide-react";
 

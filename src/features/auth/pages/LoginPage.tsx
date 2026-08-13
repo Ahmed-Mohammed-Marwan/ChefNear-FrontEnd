@@ -8,7 +8,7 @@ import TextBox from '../../../components/ui/TextBox';
 export default function LoginPage() {
   const navigate = useNavigate();
 
-  async function handleLogin(values, { setSubmitting, setStatus }) {
+  async function handleLogin(values:any, { setSubmitting, setStatus }:any) {
     
     try {
       const response = await loginUser({ email: values.email, password: values.password });
@@ -29,7 +29,7 @@ export default function LoginPage() {
         }
 
       }, 1500);
-    } catch (error) {
+    } catch (error:any) {
       console.error('Login failed:', error.response ? error.response.data : error.message);
       setStatus({ error: 'Login failed. ' + error.response.data.message });
       setSubmitting(false);

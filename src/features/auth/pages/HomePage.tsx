@@ -1,4 +1,3 @@
-import React from "react";
 import { Heart, Star, ArrowLeft, Utensils } from "lucide-react";
 
 interface Dish {
