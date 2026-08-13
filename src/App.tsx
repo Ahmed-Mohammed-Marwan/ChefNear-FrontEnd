@@ -1,21 +1,17 @@
 import './App.css'
-import { Route , Link} from 'react-router-dom'
+import { Route , Link, Outlet} from 'react-router-dom'
+import Navbar from './components/navigation/Navbar.tsx'
+import Footer from './components/navigation/Footer.tsx'
 
 function App() {
 
   return (
     <>
-       <section >
-  <div className="text-2xl font-bold mb-4" >HOME</div>
-
-  <div className='flex justify-around gap-2'>
-  <Link to="/login">Login</Link>
-  <Link to="/register">Register</Link>
-  </div>
-
-      </section>
+      <Navbar />
+      <Outlet />
+      <Footer />
     </>
-  )
+  );
 }
 
 export default App

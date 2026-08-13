@@ -1,32 +1,38 @@
 import { useFormik } from 'formik';
 import Button from '../../../components/ui/Button';
+import { registerUser } from '../../../services/api';
 import * as Yup from 'yup';
-
-function TextBOX({ formik, name, placeholder, type = "text" }){
-    const value = formik.values[name];
-    const error = formik.errors[name];
-    const touched = formik.touched[name];
-
-    return(
-    <>
-        <input 
-        type={type} 
-        name={name}
-        placeholder={placeholder}
-        onChange={formik.handleChange}
-        onBlur={formik.handleBlur}
-        value={value}
-        className="p-2 border rounded-lg h-10 border-gray-500"
-        />
-        {error && touched && <div className="text-red-500 text-xs">{error as string}</div>}
-    </>
-    )
-}
+import { useNavigate } from 'react-router-dom';
+import TextBox from '../../../components/ui/TextBox';
 
 export default function RegistrationPage(){
 
-    function handleRegister(values){
-    console.log(values);
+    const navigate = useNavigate();
+
+    async function handleRegister(values, { setSubmitting, setStatus }){
+        const role = values.usertype === "chef" ? "chef" : "client";
+        const apiData = {
+            email: values.email,
+            password: values.password,
+            confirmPassword: values.repassword,
+            displayName: values.name,
+            phoneNumber: values.phone,
+            role: role,
+        };
+
+        try {
+            const response = await registerUser(apiData);
+            console.log('Registration successful:', response.data);
+            setStatus({ success: 'Registration successful! Redirecting to login...' });
+            // Redirect to login page after 2 seconds
+            setTimeout(() => {
+                navigate('/login');
+            }, 2000);
+        } catch (error) {
+            console.error('Registration failed:', error.response ? error.response.data : error.message);
+            setStatus({ error: 'Registration failed. ' + error.response.data.message });
+            setSubmitting(false);
+        }
     }
 
     let userSchema =Yup.object().shape({
@@ -34,8 +40,8 @@ export default function RegistrationPage(){
     name: Yup.string().min(3,"الاسم يجب أن يكون أكثر من 3 أحرف").max(10,"الاسم يجب أن يكون أقل من 10 أحرف").required('الاسم مطلوب'),
     email: Yup.string().email('البريد الإلكتروني غير صحيح').required('البريد الإلكتروني مطلوب'),
     password: Yup.string().min(6,"كلمه المرور يجب ان تكون اكثر من 6 احرف").required('كلمه المرور مطلوبه'),
-    repassword: Yup.string().oneOf([Yup.ref('password'), null], 'كلمتا المرور غير متطابقتين'),
-    phone: Yup.string().matches(/^[0-9]{10}$/, 'رقم الهاتف غير صحيح').required('رقم الهاتف مطلوب')
+    repassword: Yup.string().oneOf([Yup.ref('password'), null], 'كلمتا المرور غير متطابقتين').required('تأكيد كلمة المرور مطلوب'),
+    phone: Yup.string().matches(/^[0-9]{11}$/, 'رقم الهاتف غير صحيح').required('رقم الهاتف مطلوب')
     
     // ,
     // website: Yup.string().url().nullable()
@@ -72,14 +78,21 @@ export default function RegistrationPage(){
                 <option value="chef">شيف</option>
             </select>
             {formik.errors.usertype && formik.touched.usertype && <div className="text-red-500 text-xs">{formik.errors.usertype}</div>}
-            <TextBOX formik={formik} name="name" placeholder="الاسم" />
-            <TextBOX formik={formik} name="email" placeholder="البريد الإلكتروني" type="email" />
-            <TextBOX formik={formik} name="password" placeholder="كلمة المرور" type="password" />  
-            <TextBOX formik={formik} name="repassword" placeholder="تأكيد كلمة المرور" type="password" />
-            <TextBOX formik={formik} name="phone" placeholder="رقم الهاتف" type="tel" />
+            <TextBox formik={formik} name="name" placeholder="الاسم" />
+            <TextBox formik={formik} name="email" placeholder="البريد الإلكتروني" type="email" />
+            <TextBox formik={formik} name="password" placeholder="كلمة المرور" type="password" />  
+            <TextBox formik={formik} name="repassword" placeholder="تأكيد كلمة المرور" type="password" />
+            <TextBox formik={formik} name="phone" placeholder="رقم الهاتف" type="tel" />
 
-            <Button type="submit" text="Register" />
+        {formik.status && formik.status.error && <div className="text-red-500 text-center">{formik.status.error}</div>}
+        {formik.status && formik.status.success && <div className="text-green-500 text-center">{formik.status.success}</div>}
 
+
+            <Button type="submit" text="Register" disabled={formik.isSubmitting} />
+
+            <a href="/login" className="text-blue-500 hover:underline text-center">
+             لديك حساب بالفعل؟ سجل الدخول
+            </a>
         </form>
 </div>
         </>

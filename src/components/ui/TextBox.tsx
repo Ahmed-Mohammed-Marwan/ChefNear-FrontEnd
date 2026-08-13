@@ -1,25 +1,29 @@
-import { useState } from "react";
+import type { FormikProps } from 'formik';
 
-export default function Textbox(props){
+interface TextBoxProps<T extends object = any> {
+    formik: FormikProps<T>;
+    name: keyof T & string; 
+    placeholder: string;
+    type?: string;
+}
 
-      const [email, setEmail] = useState('');
-    
-      const handleSubmit = (e: React.FormEvent) => {
-        e.preventDefault();
-        console.log('Logging in with:', email);
-      };
-    
-      return (
-      <>
-        <form onSubmit={handleSubmit} className="flex flex-col gap-3 w-80 m-2">
-          <input 
-            type="email" 
-            placeholder={props.text} 
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="p-2 border rounded-lg"
-          />
-        </form>
-      </>
-      )
+export default function TextBox({ formik, name, placeholder, type = "text" }: TextBoxProps){
+    const value = formik.values[name];
+    const error = formik.errors[name];
+    const touched = formik.touched[name];
+
+    return(
+    <>
+        <input 
+            type={type} 
+            name={name}
+            placeholder={placeholder}
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+            value={value}
+            className="p-2 border rounded-lg h-10 border-gray-500"
+        />
+        {error && touched && <div className="text-red-500 text-xs">{error as string}</div>}
+    </>
+    )
 }
